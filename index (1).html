@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172554"><title>Minha Coleção | Stock & Vendas</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--navy:#172554;--blue:#2563eb;--bg:#f1f5f9;--line:#e2e8f0;--muted:#64748b;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#0f172a;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:white;padding:19px 16px 15px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#cbd5e1;font-size:12px}
+main{max-width:850px;margin:auto;padding:13px 12px 90px}
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:13px}.tabs button{border:0;border-radius:22px;padding:10px 14px;background:#dbeafe;color:#1e3a8a;font-weight:700;white-space:nowrap}.tabs button.active{background:var(--navy);color:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px #0f172a08}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:12px 0 7px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:10px;font:inherit;background:#fff;color:#0f172a;min-width:0}
+textarea{min-height:65px}button.primary{background:var(--blue);color:white;border:0;border-radius:10px;padding:12px 15px;font-weight:750}button.secondary{background:#e2e8f0;color:#0f172a;border:0;border-radius:10px;padding:10px 12px;font-weight:650}button.danger{background:#fee2e2;color:#991b1b;border:0;border-radius:9px;padding:9px 11px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:11px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:19px}
+.hidden{display:none!important}.muted{color:var(--muted);font-size:12px}.empty{text-align:center;padding:25px 8px;color:var(--muted)}
+.collection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.movie{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;min-width:0}.cover{width:100%;aspect-ratio:2/3;object-fit:cover;background:#e2e8f0;display:block}.moviebody{padding:9px}.movie strong{font-size:13px;display:block;line-height:1.3}.tag{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:3px 7px;border-radius:20px;font-size:10px;margin-top:5px}.money{font-weight:750;color:var(--green);font-size:13px}.loss{color:var(--red)}
+.preview{width:92px;height:130px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#e2e8f0}
+@media(min-width:600px){.collection{grid-template-columns:repeat(4,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><h1>🎬 Minha Coleção</h1><p>Stock & Vendas · Filmes, DVDs, Blu-ray e música</p></header>
+<main>
+<nav class="tabs">
+<button class="active" data-tab="home">Resumo</button><button data-tab="collection">Coleção</button><button data-tab="form">Adicionar artigo</button><button data-tab="backup">Dados</button>
+</nav>
+<section id="home">
+<div class="card"><h2>Resumo da coleção</h2><div class="stats">
+<div class="stat"><small>Artigos na coleção</small><strong id="total">0</strong></div>
+<div class="stat"><small>Em stock</small><strong id="stock">0</strong></div>
+<div class="stat"><small>Vendidos</small><strong id="sold">0</strong></div>
+<div class="stat"><small>Lucro realizado</small><strong id="profit">0,00 €</strong></div>
+</div></div>
+<div class="card"><h2>Adicionados recentemente</h2><div id="recent" class="collection"></div></div>
+</section>
+<section id="collection" class="hidden">
+<div class="card"><h2>A minha coleção</h2>
+<div class="grid"><div class="full"><label>Pesquisar título</label><input id="search" placeholder="Pesquisar filmes, séries ou álbuns..."></div>
+<div><label>Mostrar</label><select id="statusFilter"><option value="all">Todos</option><option value="stock">Em stock</option><option value="sold">Vendidos</option></select></div>
+<div><label>Categoria</label><select id="typeFilter"><option value="all">Todas</option><option>DVD</option><option>Blu-ray</option><option>4K UHD</option><option>CD</option><option>Vinil</option><option>Outro</option></select></div></div>
+<div id="items" class="collection" style="margin-top:12px"></div></div>
+</section>
+<section id="form" class="hidden">
+<div class="card"><h2 id="formTitle">Adicionar à coleção</h2>
+<form id="itemForm"><input type="hidden" id="id">
+<div class="grid">
+<div class="full"><label>Título do filme / álbum *</label><input id="title" required placeholder="Ex.: O Senhor dos Anéis"></div>
+<div><label>Categoria</label><select id="type"><option>DVD</option><option>Blu-ray</option><option>4K UHD</option><option>CD</option><option>Vinil</option><option>Outro</option></select></div>
+<div><label>Estado do artigo</label><select id="condition"><option>Muito bom</option><option>Bom</option><option>Razoável</option><option>Danificado</option><option>Por verificar</option></select></div>
+<div class="full"><label>Fotografia da capa</label><input id="coverFile" type="file" accept="image/*" capture="environment"><div id="previewWrap" class="muted" style="margin-top:8px">Ainda sem fotografia.</div></div>
+<div><label>Data de compra</label><input id="buyDate" type="date"></div>
+<div><label>Valor de compra (€)</label><input id="buyPrice" type="number" min="0" step="0.01" placeholder="0,00"></div>
+<div><label>Data de venda</label><input id="sellDate" type="date"></div>
+<div><label>Valor de venda (€)</label><input id="sellPrice" type="number" min="0" step="0.01" placeholder="0,00"></div>
+<div><label>Comissão / despesas (€)</label><input id="fees" type="number" min="0" step="0.01" value="0"></div>
+<div><label>Localização</label><input id="location" placeholder="Ex.: Estante A, caixa 2"></div>
+<div class="full"><label>Notas</label><textarea id="notes" placeholder="Edição, idioma, riscos, observações..."></textarea></div>
+</div>
+<div class="stat" style="margin-top:11px"><small>Lucro efetivo</small><strong id="profitPreview">—</strong><div class="muted">Valor de venda − valor de compra − comissões/despesas.</div></div>
+<div class="actions"><button class="primary" type="submit">Guardar na coleção</button><button class="secondary" type="button" id="clear">Limpar</button></div>
+</form></div>
+</section>
+<section id="backup" class="hidden">
+<div class="card"><h2>Exportar e proteger os teus dados</h2><p class="muted">A coleção e as fotografias ficam guardadas neste dispositivo/navegador. Exporta cópias de segurança regularmente.</p>
+<div class="actions"><button class="primary" id="backupOut">Exportar cópia JSON</button><button class="secondary" id="backupIn">Importar cópia</button><input id="fileIn" type="file" accept="application/json" class="hidden"></div>
+<hr><button class="secondary" id="csv">Exportar lista CSV (Excel)</button><hr><button class="danger" id="erase">Apagar toda a coleção</button></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let db=JSON.parse(localStorage.getItem('minha_colecao_filmes_v1')||'[]');let coverData='';
+const euro=n=>(Number(n)||0).toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem('minha_colecao_filmes_v1',JSON.stringify(db));render()}
+function go(id){document.querySelectorAll('main section').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='form')window.scrollTo(0,0)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+function previewProfit(){let v=$('sellPrice').value;if(v!=='')$('profitPreview').textContent=euro(+v-(+$('buyPrice').value||0)-(+$('fees').value||0));else $('profitPreview').textContent='Ainda não vendido'}
+['sellPrice','buyPrice','fees'].forEach(id=>$(id).oninput=previewProfit);
+$('coverFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{coverData=await new Promise((resolve,reject)=>{let im=new Image(),url=URL.createObjectURL(f);im.onload=()=>{let c=document.createElement('canvas'),s=Math.min(1,900/Math.max(im.width,im.height));c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',.78))};im.onerror=reject;im.src=url});$('previewWrap').innerHTML='<img class="preview" src="'+coverData+'" alt="Capa selecionada">'}catch{alert('Não foi possível abrir a imagem.')}};
+function reset(){ $('itemForm').reset();$('id').value='';$('fees').value='0';$('formTitle').textContent='Adicionar à coleção';coverData='';$('previewWrap').textContent='Ainda sem fotografia.';$('profitPreview').textContent='—'}
+$('clear').onclick=reset;
+$('itemForm').onsubmit=e=>{e.preventDefault();let id=$('id').value||crypto.randomUUID(),old=db.find(x=>x.id===id);let obj={id,title:$('title').value.trim(),type:$('type').value,condition:$('condition').value,cover:coverData||(old?.cover||''),buyDate:$('buyDate').value,buyPrice:+$('buyPrice').value||0,sellDate:$('sellDate').value,sellPrice:$('sellPrice').value===''?null:+$('sellPrice').value,fees:+$('fees').value||0,location:$('location').value,notes:$('notes').value};let ix=db.findIndex(x=>x.id===id);if(ix>=0)db[ix]=obj;else db.unshift(obj);save();reset();go('collection')};
+function edit(id){let x=db.find(a=>a.id===id);if(!x)return;$('id').value=x.id;$('title').value=x.title;$('type').value=x.type;$('condition').value=x.condition;$('buyDate').value=x.buyDate;$('buyPrice').value=x.buyPrice;$('sellDate').value=x.sellDate;$('sellPrice').value=x.sellPrice??'';$('fees').value=x.fees;$('location').value=x.location;$('notes').value=x.notes;coverData=x.cover||'';$('previewWrap').innerHTML=coverData?'<img class="preview" src="'+coverData+'" alt="Capa do artigo">':'Ainda sem fotografia.';$('formTitle').textContent='Editar artigo';previewProfit();go('form')}
+function del(id){if(confirm('Queres remover este artigo da coleção?')){db=db.filter(x=>x.id!==id);save()}}
+function card(x){let sold=x.sellPrice!==null,profit=sold?x.sellPrice-x.buyPrice-x.fees:null;return `<article class="movie">${x.cover?`<img class="cover" src="${x.cover}" alt="Capa de ${esc(x.title)}">`:`<div class="cover" style="display:grid;place-items:center;color:#64748b">Sem capa</div>`}<div class="moviebody"><strong>${esc(x.title)}</strong><span class="tag">${esc(x.type)} · ${sold?'Vendido':'Em stock'}</span><div class="muted" style="margin-top:7px">Compra: ${esc(x.buyDate||'—')} · ${euro(x.buyPrice)}</div>${sold?`<div class="muted">Venda: ${esc(x.sellDate||'—')} · ${euro(x.sellPrice)}</div><div class="money ${profit<0?'loss':''}">Lucro: ${euro(profit)}</div>`:''}<div class="actions"><button class="secondary" onclick="edit('${x.id}')">Editar</button><button class="danger" onclick="del('${x.id}')">Apagar</button></div></div></article>`}
+function render(){let sold=db.filter(x=>x.sellPrice!==null);$('total').textContent=db.length;$('stock').textContent=db.length-sold.length;$('sold').textContent=sold.length;$('profit').textContent=euro(sold.reduce((a,x)=>a+x.sellPrice-x.buyPrice-x.fees,0));$('recent').innerHTML=db.length?db.slice(0,4).map(card).join(''):'<div class="empty full">A tua coleção ainda está vazia. Adiciona o primeiro filme.</div>';let q=$('search').value.toLowerCase(),s=$('statusFilter').value,t=$('typeFilter').value;let list=db.filter(x=>x.title.toLowerCase().includes(q)&&(s==='all'||(s==='stock'?x.sellPrice===null:x.sellPrice!==null))&&(t==='all'||x.type===t));$('items').innerHTML=list.length?list.map(card).join(''):'<div class="empty full">Não foram encontrados artigos.</div>'}
+['search','statusFilter','typeFilter'].forEach(id=>$(id).oninput=render);
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('backupOut').onclick=()=>download('backup_minha_colecao.json',JSON.stringify(db),'application/json');
+$('backupIn').onclick=()=>$('fileIn').click();
+$('fileIn').onchange=async e=>{try{let v=JSON.parse(await e.target.files[0].text());if(!Array.isArray(v))throw 0;if(confirm('A importação substitui a coleção atual. Continuar?')){db=v;save();alert('Cópia importada.')}}catch{alert('Ficheiro inválido.')}e.target.value=''};
+$('csv').onclick=()=>{let rows=[['Título','Categoria','Estado','Data compra','Valor compra','Data venda','Valor venda','Despesas','Lucro','Localização'],...db.map(x=>[x.title,x.type,x.sellPrice===null?'Em stock':'Vendido',x.buyDate,x.buyPrice,x.sellDate,x.sellPrice??'',x.fees,x.sellPrice===null?'':x.sellPrice-x.buyPrice-x.fees,x.location])];download('minha_colecao.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')};
+$('erase').onclick=()=>{if(confirm('Apagar definitivamente toda a coleção deste dispositivo?')){db=[];save()}};
+render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js');
+</script></body></html>

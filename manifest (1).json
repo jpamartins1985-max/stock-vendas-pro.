@@ -1,0 +1,9 @@
+{
+  "name": "Minha Coleção — Stock & Vendas",
+  "short_name": "Minha Coleção",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#172554",
+  "description": "Coleção de filmes e música com capas, compras e vendas."
+}

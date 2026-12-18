@@ -1,0 +1,21 @@
+MINHA COLEÇÃO — STOCK & VENDAS
+
+- Adiciona filmes, DVDs, Blu-ray, CDs, vinil e outros artigos.
+- Guarda fotografia da capa em cada registo.
+- Pesquisa título e imagem pelo código EAN/UPC:
+  * UPCitemdb para produtos com registo disponível (limite gratuito de 100 pedidos combinados/dia; sujeito a disponibilidade).
+  * MusicBrainz + Cover Art Archive como alternativa para CDs e edições musicais.
+- A pesquisa pode não encontrar todos os DVDs/CDs ou capas; confirma sempre a edição e corrige manualmente quando necessário.
+- Regista data e valor de compra e venda.
+- Calcula lucro: venda menos compra e despesas/comissões.
+- Pesquisa e filtra a coleção por categoria e estado.
+- Exporta a coleção para CSV (Excel) e faz cópias JSON.
+
+INSTALAÇÃO ANDROID:
+Esta é uma aplicação web instalável (PWA), não um APK.
+Para instalar no ecrã inicial, os ficheiros devem estar alojados num endereço HTTPS.
+Depois abre o endereço no Chrome Android e escolhe Instalar aplicação / Adicionar ao ecrã inicial.
+
+DADOS:
+Os dados e as fotografias ficam guardados localmente no navegador do dispositivo.
+Exporta cópias JSON regularmente. Não existe sincronização automática entre dispositivos.
