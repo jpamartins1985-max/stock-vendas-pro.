@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<title>Stock & Vendas Pro</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--navy:#172554;--blue:#1d4ed8;--bg:#f1f5f9;--card:#fff;--muted:#64748b;--line:#e2e8f0;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#0f172a;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:white;padding:20px 16px 16px;position:sticky;top:0;z-index:5}
+header h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:#cbd5e1;font-size:12px}
+main{max-width:760px;margin:auto;padding:14px 12px 90px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:0 0 14px}
+.tabs button{white-space:nowrap;border:0;border-radius:20px;padding:10px 14px;background:#dbeafe;color:#1e3a8a;font-weight:650}
+.tabs button.active{background:var(--navy);color:white}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px #0f172a08}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:14px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;font-weight:650;color:#475569;margin-bottom:4px}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:10px;font:inherit;background:white;color:#0f172a;min-width:0}
+textarea{min-height:65px;resize:vertical}.full{grid-column:1/-1}
+button.primary,.primary{background:var(--blue);color:white;border:0;border-radius:10px;padding:12px 15px;font-weight:700}
+button.secondary{background:#e2e8f0;color:#0f172a;border:0;border-radius:10px;padding:10px 12px;font-weight:650}
+button.danger{background:#fee2e2;color:#991b1b;border:0;border-radius:9px;padding:9px 11px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:12px}
+.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:19px}
+.item{border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0;background:#fff}
+.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.itemtop strong{font-size:14px}.muted{color:var(--muted);font-size:12px}
+.pill{display:inline-block;background:#eff6ff;color:#1d4ed8;border-radius:20px;padding:3px 8px;font-size:11px}
+.profit{color:var(--green);font-weight:750}.loss{color:var(--red);font-weight:750}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}.thumb{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line);float:right;margin-left:8px}.scanbox{position:fixed;inset:0;background:#000d;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}.scanpanel{background:white;border-radius:14px;padding:14px;width:min(520px,100%)}.scanpanel video{width:100%;border-radius:10px;background:#111;max-height:55vh}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.note{font-size:12px;color:var(--muted);line-height:1.45}
+.hidden{display:none!important}
+@media(min-width:600px){.statgrid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>Stock & Vendas Pro</h1><p>Gestão de DVDs, CDs e música</p></header>
+<main>
+<nav class="tabs">
+<button class="active" data-tab="dashboard">Resumo</button>
+<button data-tab="lots">Lotes</button>
+<button data-tab="items">Artigos</button>
+<button data-tab="reports">Relatórios</button>
+<button data-tab="backup">Cópias de segurança</button>
+</nav>
+
+<section id="dashboard">
+<div class="card"><h2>Visão geral</h2><div class="statgrid">
+<div class="stat"><small>Lotes registados</small><strong id="sLots">0</strong></div>
+<div class="stat"><small>Artigos em stock</small><strong id="sStock">0</strong></div>
+<div class="stat"><small>Artigos vendidos</small><strong id="sSold">0</strong></div>
+<div class="stat"><small>Lucro realizado</small><strong id="sProfit">0,00 €</strong></div>
+</div></div>
+<div class="card"><h2>Últimos artigos</h2><div id="recent"></div></div>
+</section>
+
+<section id="lots" class="hidden">
+<div class="card"><h2 id="lotTitle">Adicionar lote</h2>
+<form id="lotForm"><input type="hidden" id="lotId">
+<div class="grid">
+<div><label>Data da compra</label><input id="lotDate" type="date" required></div>
+<div><label>Quantidade comprada</label><input id="lotQty" type="number" min="0" step="1" required></div>
+<div class="full"><label>Origem do lote / fornecedor</label><input id="lotSource" placeholder="Ex.: particular, feira, fornecedor..."></div>
+<div><label>Custo total (€)</label><input id="lotCost" type="number" min="0" step="0.01" required></div>
+<div><label>Custo por artigo (€)</label><input id="lotUnit" type="number" step="0.01" readonly></div>
+<div class="full"><label>Referência / notas</label><textarea id="lotNotes"></textarea></div>
+</div>
+<div class="actions"><button class="primary" type="submit">Guardar lote</button><button class="secondary" type="button" id="resetLot">Limpar</button></div>
+</form></div>
+<div class="card"><h2>Lotes registados</h2><div id="lotList"></div></div>
+</section>
+
+<section id="items" class="hidden">
+<div class="card"><h2 id="itemTitle">Adicionar artigo</h2>
+<form id="itemForm"><input type="hidden" id="itemId">
+<div class="grid">
+<div class="full"><label>Artigo / título</label><input id="itemName" required placeholder="Nome do filme ou álbum"></div>
+<div><label>Código de barras (EAN/UPC)</label><input id="barcode" placeholder="Introduzir ou ler código"></div>
+<div style="display:flex;align-items:end"><button class="secondary" type="button" id="scanBarcode">Ler código com câmara</button></div>
+<div><label>Localização do stock</label><input id="stockLocation" placeholder="Ex.: Estante A / Caixa 2"></div>
+<div><label>Fotografia do artigo</label><input id="itemPhoto" type="file" accept="image/*" capture="environment"></div>
+<div class="full"><div id="photoPreview" class="muted">Sem fotografia selecionada</div></div>
+<div><label>Lote</label><select id="itemLot" required></select></div>
+<div><label>Tipo</label><select id="itemType"><option>DVD</option><option>CD</option><option>Blu-ray</option><option>Outro</option></select></div>
+<div><label>Estado do disco</label><select id="disc"><option>Muito bom</option><option>Bom</option><option>Razoável</option><option>Danificado</option><option>Não verificado</option></select></div>
+<div><label>Estado da caixa</label><select id="case"><option>Muito bom</option><option>Bom</option><option>Razoável</option><option>Danificada</option><option>Sem caixa</option></select></div>
+<div><label>Teste de funcionamento</label><select id="tested"><option value="Sim">Testado — funciona</option><option value="Não">Não testado</option><option value="Falhou">Testado — falhou</option></select></div>
+<div><label>Custo unitário (€)</label><input id="itemCost" type="number" min="0" step="0.01" required></div>
+<div><label>Preço anunciado (€)</label><input id="asking" type="number" min="0" step="0.01"></div>
+<div><label>Preço efetivo de venda (€)</label><input id="soldFor" type="number" min="0" step="0.01"></div>
+<div><label>Comissão da plataforma (€)</label><input id="fee" type="number" min="0" step="0.01" value="0"></div>
+<div><label>Data da venda</label><input id="saleDate" type="date"></div>
+<div class="full"><label>Notas</label><textarea id="itemNotes" placeholder="Riscos, edição, observações..."></textarea></div>
+</div>
+<div class="stat" style="margin-top:10px"><small>Lucro efetivo estimado</small><strong id="profitPreview">—</strong><div class="note">Calculado automaticamente: venda − comissão − custo unitário.</div></div>
+<div class="actions"><button class="primary" type="submit">Guardar artigo</button><button class="secondary" type="button" id="resetItem">Limpar</button></div>
+</form></div>
+<div class="card"><h2>Stock e vendas</h2><div class="grid"><div class="full"><label>Pesquisar artigo</label><input id="searchItems" placeholder="Pesquisar por título..."></div><div><label>Estado</label><select id="filterStatus"><option value="Todos">Todos</option><option value="Stock">Em stock</option><option value="Vendido">Vendido</option></select></div><div><label>Tipo</label><select id="filterType"><option value="Todos">Todos</option><option>DVD</option><option>CD</option><option>Blu-ray</option><option>Outro</option></select></div></div><div id="itemList"></div></div>
+</section>
+
+<section id="reports" class="hidden">
+<div class="card"><h2>Relatório mensal</h2>
+<div class="grid">
+<div><label>Mês</label><input type="month" id="reportMonth"></div>
+<div><label>Artigos sem venda há (dias)</label><select id="staleDays"><option value="30">30 dias</option><option value="60" selected>60 dias</option><option value="90">90 dias</option></select></div>
+</div>
+<div class="statgrid" style="margin-top:12px">
+<div class="stat"><small>Vendas no mês</small><strong id="rSales">0,00 €</strong></div>
+<div class="stat"><small>Lucro no mês</small><strong id="rProfit">0,00 €</strong></div>
+<div class="stat"><small>Comissões no mês</small><strong id="rFees">0,00 €</strong></div>
+<div class="stat"><small>Artigos vendidos</small><strong id="rCount">0</strong></div>
+</div></div>
+<div class="card"><h2>Stock parado</h2><p class="note">Artigos ainda em stock cujo lote foi comprado há mais tempo do que o limite escolhido.</p><div id="staleList"></div></div>
+</section>
+<section id="backup" class="hidden">
+<div class="card"><h2>Guardar os teus dados</h2>
+<p class="note">Os dados ficam guardados neste dispositivo e neste navegador. Faz cópias de segurança regularmente para não perderes o registo se mudares de telemóvel ou limpares os dados do navegador.</p>
+<div class="actions"><button class="primary" id="exportJson">Exportar cópia de segurança</button><button class="secondary" id="importBtn">Importar cópia</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+<hr><h3>Exportar artigos para Excel</h3><button class="secondary" id="exportCsv">Descarregar ficheiro CSV</button>
+<hr><button class="danger" id="clearAll">Apagar todos os dados</button>
+</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const read=()=>JSON.parse(localStorage.getItem('stockvendas_v1')||'{"lots":[],"items":[]}');
+let db=read();
+const save=()=>{localStorage.setItem('stockvendas_v1',JSON.stringify(db));render()};
+const euro=n=>(Number(n)||0).toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
+const today=()=>new Date().toISOString().slice(0,10);
+function tab(name){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==name));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function calcLot(){let q=+$('lotQty').value,c=+$('lotCost').value;$('lotUnit').value=q>0?(c/q).toFixed(2):''}
+$('lotQty').oninput=$('lotCost').oninput=calcLot;
+function resetLot(){$('lotForm').reset();$('lotId').value='';$('lotTitle').textContent='Adicionar lote';$('lotDate').value=today();calcLot()}
+$('resetLot').onclick=resetLot;
+$('lotForm').onsubmit=e=>{e.preventDefault();let id=$('lotId').value||crypto.randomUUID();let lot={id,date:$('lotDate').value,qty:+$('lotQty').value,source:$('lotSource').value,cost:+$('lotCost').value,unit:+$('lotUnit').value||0,notes:$('lotNotes').value};let i=db.lots.findIndex(x=>x.id===id);if(i>=0)db.lots[i]=lot;else db.lots.push(lot);save();resetLot();};
+function editLot(id){let l=db.lots.find(x=>x.id===id);if(!l)return;$('lotId').value=id;$('lotDate').value=l.date;$('lotQty').value=l.qty;$('lotSource').value=l.source;$('lotCost').value=l.cost;$('lotUnit').value=l.unit;$('lotNotes').value=l.notes;$('lotTitle').textContent='Editar lote';tab('lots');window.scrollTo(0,0)}
+function delLot(id){if(db.items.some(i=>i.lotId===id)){alert('Este lote tem artigos associados. Apaga ou altera primeiro esses artigos.');return}if(confirm('Apagar este lote?')){db.lots=db.lots.filter(l=>l.id!==id);save()}}
+function resetItem(){$('itemForm').reset();$('itemId').value='';$('itemTitle').textContent='Adicionar artigo';$('fee').value='0';$('saleDate').value='';$('profitPreview').textContent='—';$('photoPreview').textContent='Sem fotografia selecionada';currentPhoto='';updateLotOptions()}
+$('resetItem').onclick=resetItem;
+function updateLotOptions(){let old=$('itemLot').value;$('itemLot').innerHTML=db.lots.map(l=>`<option value="${l.id}">${esc(l.source||'Lote')} — ${l.date} (${euro(l.unit)}/un.)</option>`).join('');if(db.lots.some(l=>l.id===old))$('itemLot').value=old}
+function preview(){let v=$('soldFor').value;if(v!=='')$('profitPreview').textContent=euro(+v-(+$('fee').value||0)-(+$('itemCost').value||0));else $('profitPreview').textContent='Ainda não vendido'}
+['soldFor','fee','itemCost'].forEach(id=>$(id).oninput=preview);
+let currentPhoto='';
+$('itemPhoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=await new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,600/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',.65))};img.onerror=reject;img.src=url});currentPhoto=data;$('photoPreview').innerHTML='<img class="thumb" src="'+data+'" alt="Pré-visualização da fotografia">Fotografia pronta';}catch{alert('Não foi possível carregar a fotografia.')}}; 
+$('itemForm').onsubmit=e=>{e.preventDefault();let id=$('itemId').value||crypto.randomUUID();let old=db.items.find(x=>x.id===id);let item={id,name:$('itemName').value,barcode:$('barcode').value,location:$('stockLocation').value,photo:currentPhoto||(old?.photo||''),lotId:$('itemLot').value,type:$('itemType').value,disc:$('disc').value,box:$('case').value,tested:$('tested').value,cost:+$('itemCost').value,asking:+$('asking').value||0,soldFor:$('soldFor').value===''?null:+$('soldFor').value,fee:+$('fee').value||0,saleDate:$('saleDate').value,notes:$('itemNotes').value};let i=db.items.findIndex(x=>x.id===id);if(i>=0)db.items[i]=item;else db.items.push(item);save();resetItem();};
+function editItem(id){let x=db.items.find(i=>i.id===id);if(!x)return;updateLotOptions();$('itemId').value=id;$('itemName').value=x.name;$('barcode').value=x.barcode||'';$('stockLocation').value=x.location||'';currentPhoto=x.photo||'';$('photoPreview').innerHTML=currentPhoto?'<img class="thumb" src="'+currentPhoto+'" alt="Fotografia do artigo">Fotografia guardada':'Sem fotografia selecionada';$('itemLot').value=x.lotId;$('itemType').value=x.type;$('disc').value=x.disc;$('case').value=x.box;$('tested').value=x.tested;$('itemCost').value=x.cost;$('asking').value=x.asking;$('soldFor').value=x.soldFor??'';$('fee').value=x.fee;$('saleDate').value=x.saleDate;$('itemNotes').value=x.notes;$('itemTitle').textContent='Editar artigo';preview();tab('items');window.scrollTo(0,0)}
+function delItem(id){if(confirm('Apagar este artigo?')){db.items=db.items.filter(x=>x.id!==id);save()}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+// Leitura de código de barras com a câmara (Chrome/Android compatível)
+$('scanBarcode').onclick=async()=>{
+ if(!('BarcodeDetector' in window)){alert('Este navegador não suporta leitura de códigos. Introduz o código manualmente ou usa Chrome atualizado.');return}
+ let detector;try{detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']})}catch{detector=new BarcodeDetector()}
+ const overlay=document.createElement('div');overlay.className='scanbox';overlay.innerHTML='<div class="scanpanel"><h3>Ler código de barras</h3><video autoplay playsinline></video><p class="note">Aponta a câmara ao código de barras. A leitura é automática.</p><button class="secondary" type="button">Fechar</button></div>';document.body.appendChild(overlay);
+ const video=overlay.querySelector('video');let stream;
+ const close=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());overlay.remove()};
+ overlay.querySelector('button').onclick=close;
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});video.srcObject=stream;await video.play();
+ const scan=async()=>{if(!overlay.isConnected)return;try{const codes=await detector.detect(video);if(codes.length){$('barcode').value=codes[0].rawValue;close();return}}catch{}requestAnimationFrame(scan)};scan();
+ }catch{close();alert('Não foi possível aceder à câmara. Verifica as permissões e usa HTTPS.')}
+};
+function renderReports(){
+ const month=$('reportMonth').value||today().slice(0,7);
+ const sold=db.items.filter(x=>x.soldFor!==null&&(x.saleDate||'').slice(0,7)===month);
+ $('rSales').textContent=euro(sold.reduce((a,x)=>a+x.soldFor,0));
+ $('rProfit').textContent=euro(sold.reduce((a,x)=>a+x.soldFor-x.fee-x.cost,0));
+ $('rFees').textContent=euro(sold.reduce((a,x)=>a+x.fee,0));
+ $('rCount').textContent=sold.length;
+ const days=+$('staleDays').value,cut=new Date();cut.setDate(cut.getDate()-days);
+ const stale=db.items.filter(x=>x.soldFor===null).map(x=>({...x,lot:db.lots.find(l=>l.id===x.lotId)})).filter(x=>x.lot&&x.lot.date&&new Date(x.lot.date+'T00:00:00')<cut);
+ $('staleList').innerHTML=stale.length?stale.map(x=>{const age=Math.floor((Date.now()-new Date(x.lot.date+'T00:00:00').getTime())/86400000);return `<div class="item"><strong>${esc(x.name)}</strong><div class="muted">${esc(x.location||'Sem localização')} · ${age} dias em stock · Compra: ${x.lot.date}</div></div>`}).join(''):'<div class="empty">Não há artigos parados acima deste limite.</div>';
+}
+$('reportMonth').value=today().slice(0,7);$('reportMonth').onchange=renderReports;$('staleDays').onchange=renderReports;
+
+function render(){
+$('sLots').textContent=db.lots.length;
+$('sStock').textContent=db.items.filter(x=>x.soldFor===null).length;
+$('sSold').textContent=db.items.filter(x=>x.soldFor!==null).length;
+$('sProfit').textContent=euro(db.items.filter(x=>x.soldFor!==null).reduce((a,x)=>a+x.soldFor-x.fee-x.cost,0));
+$('recent').innerHTML=db.items.length?db.items.slice(-5).reverse().map(x=>`<div class="item"><strong>${esc(x.name)}</strong><div class="muted">${esc(x.type)} · ${x.soldFor===null?'Em stock':'Vendido por '+euro(x.soldFor)}</div></div>`).join(''):'<div class="empty">Ainda não tens artigos registados.</div>';
+$('lotList').innerHTML=db.lots.length?db.lots.map(l=>`<div class="item"><div class="itemtop"><div><strong>${esc(l.source||'Lote sem origem')}</strong><div class="muted">${l.date} · ${l.qty} artigos · Custo ${euro(l.cost)} · ${euro(l.unit)}/artigo</div></div><span class="pill">${db.items.filter(x=>x.lotId===l.id).length} registados</span></div><div class="actions"><button class="secondary" onclick="editLot('${l.id}')">Editar</button><button class="danger" onclick="delLot('${l.id}')">Apagar</button></div></div>`).join(''):'<div class="empty">Ainda não existem lotes. Adiciona o primeiro acima.</div>';
+updateLotOptions();
+let q=$('searchItems').value.toLowerCase(),status=$('filterStatus').value,type=$('filterType').value;
+let arr=db.items.filter(x=>(x.name.toLowerCase().includes(q))&&(status==='Todos'||(status==='Stock'?x.soldFor===null:x.soldFor!==null))&&(type==='Todos'||x.type===type));
+$('itemList').innerHTML=arr.length?arr.map(x=>{let profit=x.soldFor===null?null:x.soldFor-x.fee-x.cost;let lot=db.lots.find(l=>l.id===x.lotId);return `<div class="item">${x.photo?`<img class="thumb" src="${x.photo}" alt="Fotografia">`:''}<div class="itemtop"><div><strong>${esc(x.name)}</strong><div class="muted">${esc(x.type)} · ${esc(lot?.source||'Lote removido')}</div><div class="muted">Disco: ${esc(x.disc)} · Caixa: ${esc(x.box)} · Teste: ${esc(x.tested)}</div><div class="muted">Local: ${esc(x.location||'—')} · Código: ${esc(x.barcode||'—')}</div><div class="muted">Custo ${euro(x.cost)} · Anunciado ${euro(x.asking)}</div>${x.soldFor===null?'<span class="pill">Em stock</span>':`<div class="${profit>=0?'profit':'loss'}">Venda ${euro(x.soldFor)} · Comissão ${euro(x.fee)} · Lucro ${euro(profit)}</div><div class="muted">Data: ${esc(x.saleDate||'—')}</div>`}</div></div><div class="actions"><button class="secondary" onclick="editItem('${x.id}')">Editar</button><button class="danger" onclick="delItem('${x.id}')">Apagar</button></div></div>`}).join(''):'<div class="empty">Não foram encontrados artigos.</div>';
+}
+['searchItems','filterStatus','filterType'].forEach(id=>$(id).oninput=render);
+$('exportJson').onclick=()=>download('backup_stock_vendas.json',JSON.stringify(db,null,2),'application/json');
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.lots)||!Array.isArray(d.items))throw 0;if(confirm('A importação substitui os dados atuais. Continuar?')){db=d;save();alert('Cópia importada.')}}catch{alert('Ficheiro inválido.')}e.target.value=''};
+$('exportCsv').onclick=()=>{let rows=[['Artigo','Código de barras','Localização','Tipo','Lote','Estado disco','Estado caixa','Teste','Custo unitário','Preço anunciado','Preço venda','Comissão','Lucro efetivo','Data venda'],...db.items.map(x=>[x.name,x.barcode||'',x.location||'',x.type,db.lots.find(l=>l.id===x.lotId)?.source||'',x.disc,x.box,x.tested,x.cost,x.asking,x.soldFor??'',x.fee,x.soldFor===null?'':x.soldFor-x.fee-x.cost,x.saleDate])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');download('artigos_stock_vendas.csv','\ufeff'+csv,'text/csv;charset=utf-8')};
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('clearAll').onclick=()=>{if(confirm('Tens a certeza? Esta ação apaga todos os lotes e artigos deste dispositivo.')){db={lots:[],items:[]};save()}};
+resetLot();resetItem();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js');
+</script>
+</body></html>

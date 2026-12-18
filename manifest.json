@@ -1,0 +1,9 @@
+{
+  "name": "Stock & Vendas Pro — DVDs e Música",
+  "short_name": "Stock Vendas Pro",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#172554",
+  "description": "Gestão de lotes, stock, fotografias, códigos de barras, vendas e lucro."
+}
